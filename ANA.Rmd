@@ -1,0 +1,35 @@
+---
+title: "BTS’ T-100 Domestic Segment Data: Community Detection and Point of Failure
+  (POF) Analysis"
+author: "Kenneth Ngo, Debbie Frisibie"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+  word_document:
+    toc: true
+  pdf_document:
+    toc: true
+    toc_depth: '2'
+---
+
+## Narrative Summary
+
+### Objectives
+The overall goal of our project is to see what kind of patterns could be noticed by mapping out US air travel as a network. More specifically, what we hope to learn from this project in terms of air travel itself is whether there are certain airports that tend to receive more traffic than other airports, certain airports that serve as a sort of hub that connects different airports to each other and might cause disruption if they are closed, or even air travel in a networking context on a larger scale. We could examine the air travel network in terms of what kinds of groups exist within the wider network using community detection, like how the groups are structured against each other and whether there is some kind of hierarchy within or among the groups in the network. Additionally, we could also examine the communities like we did in Subgroups and Community Detection assignment, where we could analyze the detected communities to see if they formed based on traits of the network, such location, passenger count, etc. Finally, apart from learning about the topic, what we hope to learn about network analysis during this project is how community detection algorithms and POF analyses perform with relatively large datasets and what algorithms are useful when trying to validate the results of another community.
+
+### Background
+Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
+
+
+##Setup code
+```{r}
+# install.packages("raster")
+library(igraph)
+library(raster)
+
+```
+https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
+
+This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source. 

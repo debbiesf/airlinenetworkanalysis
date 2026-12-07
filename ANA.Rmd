@@ -25,10 +25,16 @@ Air travel is a very prevalent means of transport in our world for both people a
 
 ##Setup code
 ```{r}
-# install.packages("raster")
 library(igraph)
 library(readr)
+library(dplyr)
+
 df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
+
+
+df <- select(df, X2026, X08, X01A, X30056, X78, X336)
+
+
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 

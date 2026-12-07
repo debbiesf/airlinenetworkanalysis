@@ -8,3 +8,5 @@ navbar:
       href: about.html
       name: airlinenetworksite
       output_dir: docs
+      file.create(".nojekyll")
+      

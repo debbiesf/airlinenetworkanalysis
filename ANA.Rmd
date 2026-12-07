@@ -37,7 +37,12 @@ df <- select(df, X2026, X08, X01A, X30056, X78, X336)
 df_list <- split(df,df$X2026)
 
 subset2026 <- df_list[["2026"]]
+
+colnames(subset2026) <- c("Year", "Month", "Origin Airport ID", "Destination AIrport ID", "Departures Performed", "Passengers Transported")
+
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 
 This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source. 
+
+#assigning nodes

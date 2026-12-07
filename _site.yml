@@ -6,7 +6,8 @@ navbar:
       href: index.html
     - text: "About"
       href: about.html
-      name: airlinenetworksite
-      output_dir: docs
+
+name: airlinenetworksite
+output_dir: docs
   
       

@@ -27,9 +27,8 @@ Air travel is a very prevalent means of transport in our world for both people a
 ```{r}
 # install.packages("raster")
 library(igraph)
-library(raster)
-T100Rast <- raster("a2026FPData.asc")
-#T100 <- read.delim(file.choose(), sep = " ", header = FALSE, quote = "", colClasses = "Character", fill = TRUE )
+library(readr)
+df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 

@@ -34,7 +34,9 @@ df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
 
 df <- select(df, X2026, X08, X01A, X30056, X78, X336)
 
+df_list <- split(df,df$X2026)
 
+subset2026 <- df_list[["2026"]]
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 

@@ -23,11 +23,19 @@ The overall goal of our project is to see what kind of patterns could be noticed
 Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
 
 
-##Setup code
-```{r}
+## Setup code
+### Libraries 
+```{r, }
 library(igraph)
 library(readr)
 library(dplyr)
+```
+https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
+
+This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source. 
+
+### Data Objects
+```{r}
 
 df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
 
@@ -39,7 +47,6 @@ df_list <- split(df,df$X2026)
 subset2026 <- df_list[["2026"]]
 
 colnames(subset2026) <- c("Year", "Month", "Origin Airport ID", "Destination Airport ID", "Departures Performed", "Passengers Transported")
-
 
 airlinenetwork <- graph_from_data_frame(
   subset2026[, c("Origin Airport ID", "Destination Airport ID")],
@@ -58,10 +65,17 @@ routes <- subset2026 %>%
   filter(`Origin Airport ID` != `Destination Airport ID`)
 
 airlinenetwork <- graph_from_data_frame(routes, directed = TRUE)
-
 ```
-https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 
-This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source. 
 
-#assigning nodes
+# Network Plot
+```{r}
+plot(airlinenetwork, 
+     vertex.label = NA,
+     vertex.color = "yellow",
+     edge.arrow.size = 0.5,
+     main = "Domestic Airfare Connections Between U.S Airports",
+     sub = "Note: Data has been parsed to show data from 2026 domestic flights")
+```
+### Narrative
+What is being visualized is...

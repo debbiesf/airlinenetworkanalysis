@@ -46,6 +46,8 @@ airlinenetwork <- graph_from_data_frame(
   directed = TRUE
 )
 
+airlinenetwork <- simplify(airlinenetwork, remove.multiple = TRUE, remove.loops = TRUE)
+
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 

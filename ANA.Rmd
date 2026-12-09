@@ -13,7 +13,9 @@ output:
     toc: true
     toc_depth: '2'
 ---
-
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
 ## Narrative Summary
 
 ### Objectives
@@ -77,7 +79,7 @@ destinationAirport <- V(airlinenetwork)$name %in% routes$'Destination Airport ID
 V(airlinenetwork)$color <- ifelse(originAirport, "red", "goldenrod1")
 
 bigLayout <- layout_with_drl(airlinenetwork, weights = NA)
-biggerLayout <- norm_coords(l, ymin = -2, ymax = 2, xmin = -2, xmax = 2)
+biggerLayout <- norm_coords(bigLayout, ymin = -2, ymax = 2, xmin = -2, xmax = 2)
 
 plot(airlinenetwork,
          layout = biggerLayout,

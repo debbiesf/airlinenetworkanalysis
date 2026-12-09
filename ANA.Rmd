@@ -69,14 +69,35 @@ airlinenetwork <- graph_from_data_frame(routes, directed = TRUE)
 
 
 # Network Plot
-```{r}
-plot(airlinenetwork, 
+```{r fig.width=15, fig.height=15}
+set.seed(2142)
+originAirport <- V(airlinenetwork)$name %in% routes$'Origin Airport ID'
+destinationAirport <- V(airlinenetwork)$name %in% routes$'Destination Airport ID'
+
+V(airlinenetwork)$color <- ifelse(originAirport, "red", "goldenrod1")
+
+bigLayout <- layout_with_drl(airlinenetwork, weights = NA)
+biggerLayout <- norm_coords(l, ymin = -2, ymax = 2, xmin = -2, xmax = 2)
+
+plot(airlinenetwork,
+         layout = biggerLayout,
+     rescale = FALSE,
+     xlim = c(-2, 2),
+     ylim = c(-2, 2),
+     vertex.frame.width = 0.2,
      vertex.label = NA,
-     vertex.color = "yellow",
-     edge.arrow.size = 0.5,
+     vertex.size = routes$'passengers'/200000,
+     edge.arrow.size = .5,
+     edge.width = .5,
      main = "Domestic Airfare Connections Between U.S Airports",
      sub = "Note: Data has been parsed to show data from 2026 domestic flights")
+
+legend("bottomright", title = "Airport type", legend = c("Origin", "Destination"), col=c("red","goldenrod1"), pch=19,
+        pt.cex=1.5, cex=.8, bty="n")
 ```
 
 ### Narrative
-What is being visualized is...
+What is being visualized is the non-stop domestic airline flights occurring between airports in the united states. The nodes represent various domestic airports in the United States in terms of both origin airports and destination airports. Meanwhile the edges represent the non-stop flights occurring between the airports, with the directed edges indicating which domestic flights are originating from which airports and what destination airport said flights are heading to. The created network shows multiple clusters containing both origin and destination airports relatively close together, with edges connecting airports which are both inside the same cluster, and airports that are located in two different clusters, in addition there are also a few airports that are completely isolated from any of the clusters. 
+This general network structure implies and seems to reflect that airports in the United States operate in a hub like structure with large, regional and local airports. The airport connections between clusters possibly represent larger hub airports that have flights across the country, while the connections between airports within a cluster potentially represent regional airports that regularly have flights within certain areas of the US and finally the isolated airports probably representing local airports that whose regular flights only connect nearby communities.
+
+#Analysis

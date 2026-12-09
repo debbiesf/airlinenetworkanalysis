@@ -38,25 +38,31 @@ This particular dataset contains labeled nodes and directed ties regarding airfa
 
 ### Data Objects
 ```{r}
-
+# read in the dataset, pipe-deliminated 
 df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
 
-
+# select out relevant columns (year, month, origin airport, destination airport, departures, and passengers)
 df <- select(df, X2026, X08, X01A, X30056, X78, X336)
 
+# slice the data by the year variable
 df_list <- split(df,df$X2026)
 
+# pull all the data for 2026 only, and add to a new dataframe
 subset2026 <- df_list[["2026"]]
 
+# replace the names of columns to plain language
 colnames(subset2026) <- c("Year", "Month", "Origin Airport ID", "Destination Airport ID", "Departures Performed", "Passengers Transported")
 
+# create basic network graph
 airlinenetwork <- graph_from_data_frame(
   subset2026[, c("Origin Airport ID", "Destination Airport ID")],
   directed = TRUE
 )
 
+# remove duplicates and loops
 airlinenetwork <- simplify(airlinenetwork, remove.multiple = TRUE, remove.loops = TRUE)
 
+# create a list called routes, which is grouped by unique flight paths with columns for the total passenger and departures counts. there's a filter to leave out flights to the same airport just in case
 routes <- subset2026 %>%
   group_by(`Origin Airport ID`, `Destination Airport ID`) %>%
   summarise(
@@ -66,7 +72,7 @@ routes <- subset2026 %>%
   ) %>%
   filter(`Origin Airport ID` != `Destination Airport ID`)
 
-airlinenetwork <- graph_from_data_frame(routes, directed = TRUE)
+
 ```
 
 

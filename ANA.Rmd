@@ -26,6 +26,12 @@ Air travel is a very prevalent means of transport in our world for both people a
 
 
 ## Setup code
+The dataset can be found here: https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
+
+This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source.
+
+Due to the extreme size of this dataset, we had to greatly narrow our scope in order to be able to work with this data in the timeframe we were given. As such, we only focused on entries from this year, 2026. We also narrowed down the fields based on what information we needed for the analysis and what was not relevant to our work. 
+
 ### Libraries 
 ```{r, }
 library(igraph)
@@ -33,9 +39,6 @@ library(readr)
 library(dplyr)
 library(knitr)
 ```
-https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
-
-This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are the airports (about 1,000) and the directed edges are non-stop flight segments (about 20,000). The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source. 
 
 ### Data Objects
 ```{r}
@@ -77,7 +80,7 @@ routes <- subset2026 %>%
 ```
 
 
-# Network Plot
+# Graphing the Network
 ```{r fig.width=15, fig.height=15}
 #Set seed so created network has same layout everytime
 set.seed(420)

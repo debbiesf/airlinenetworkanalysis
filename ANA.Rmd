@@ -31,6 +31,7 @@ Air travel is a very prevalent means of transport in our world for both people a
 library(igraph)
 library(readr)
 library(dplyr)
+library(knitr)
 ```
 https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 
@@ -78,34 +79,105 @@ routes <- subset2026 %>%
 
 # Network Plot
 ```{r fig.width=15, fig.height=15}
-set.seed(2142)
+#Set seed so created network has same layout everytime
+set.seed(420)
+#Extracts all values in the routes dataframe that are under the 'Origin Airport ID' column
 originAirport <- V(airlinenetwork)$name %in% routes$'Origin Airport ID'
-destinationAirport <- V(airlinenetwork)$name %in% routes$'Destination Airport ID'
 
+#Assigns nodes in airlinenetwork graph a color based on whether or not they are an origin airport.
 V(airlinenetwork)$color <- ifelse(originAirport, "red", "goldenrod1")
-
+#sets graph to be in DRL layout so clustering is more visible
 bigLayout <- layout_with_drl(airlinenetwork, weights = NA)
+#rescales vertex coordinates so vertexes are more spreadout and easier to read
 biggerLayout <- norm_coords(bigLayout, ymin = -2, ymax = 2, xmin = -2, xmax = 2)
 
+#plots out network graph with more spread out vertexes and larger graph boundaries 
+#to better accommodate the large number of vertexes in our data
 plot(airlinenetwork,
-         layout = biggerLayout,
+     layout = biggerLayout,
      rescale = FALSE,
      xlim = c(-2, 2),
      ylim = c(-2, 2),
      vertex.frame.width = 0.2,
      vertex.label = NA,
-     vertex.size = routes$'passengers'/200000,
+     vertex.size = routes$'passengers'/90000, #scales vertex size by passengers on flight route
      edge.arrow.size = .5,
      edge.width = .5,
      main = "Domestic Airfare Connections Between U.S Airports",
      sub = "Note: Data has been parsed to show data from 2026 domestic flights")
 
 legend("bottomright", title = "Airport type", legend = c("Origin", "Destination"), col=c("red","goldenrod1"), pch=19,
-        pt.cex=1.5, cex=.8, bty="n")
+        pt.cex=1.5, cex=1.5, bty="n")
+
+
 ```
 
 ### Narrative
 What is being visualized is the non-stop domestic airline flights occurring between airports in the united states. The nodes represent various domestic airports in the United States in terms of both origin airports and destination airports. Meanwhile the edges represent the non-stop flights occurring between the airports, with the directed edges indicating which domestic flights are originating from which airports and what destination airport said flights are heading to. The created network shows multiple clusters containing both origin and destination airports relatively close together, with edges connecting airports which are both inside the same cluster, and airports that are located in two different clusters, in addition there are also a few airports that are completely isolated from any of the clusters. 
 This general network structure implies and seems to reflect that airports in the United States operate in a hub like structure with large, regional and local airports. The airport connections between clusters possibly represent larger hub airports that have flights across the country, while the connections between airports within a cluster potentially represent regional airports that regularly have flights within certain areas of the US and finally the isolated airports probably representing local airports that whose regular flights only connect nearby communities.
 
-#Analysis
+# Analysis
+### Community Detection
+```{r fig.width=30, fig.height=7.5}
+#converts airlinenetwork graph into undirected graph so that community detection algorithms will work
+undirectedAirline <- as_undirected(airlinenetwork,mode = "collapse")
+
+#runs the airlinenetwork graph through each community detection algorithm
+fastGreedy <- cluster_fast_greedy(undirectedAirline)
+infoMap <- cluster_infomap(airlinenetwork)
+Louvain <- cluster_louvain(undirectedAirline)
+
+#Helper function to plot out each community detection algorithm network graph
+networkFunction <- function(x,y,z){
+plot(x,
+     y,
+     layout = biggerLayout,
+     rescale = FALSE,
+     xlim = c(-2, 2),
+     ylim = c(-2, 2),
+     vertex.frame.width = 0.2,
+     vertex.label = NA,
+     vertex.size = routes$'passengers'/90000, #scales vertex size by passengers on flight route
+     edge.arrow.size = .5,
+     edge.width = .5,
+     main = z,
+     sub = "Note: Data has been parsed to show data from 2026 domestic flights")
+}
+#Plot community detection graph in a 1 row and 3 side by side columns
+par(mfrow = c(1, 3))
+#Plots all community detection algorithm graphs
+networkFunction(fastGreedy,undirectedAirline, "Fast Greedy Communities")
+networkFunction(infoMap,airlinenetwork, "Infomap Communities")
+networkFunction(Louvain,undirectedAirline, "Louvain Communities")
+#reset row/column presentation
+par(mfrow = c(1, 1))
+
+#Summarizes community number and modularity for each algorithm as a dataframe table
+summaryFrame <- data.frame(
+algorithm = c("Fast Greedy", "Infomap", "Louvain"),
+Communities = c(
+length(fastGreedy),
+length(infoMap),
+length(Louvain)
+  ),
+Modularity = c(
+modularity(fastGreedy),
+modularity(infoMap),
+modularity(Louvain)
+  )
+)
+#formats dataframe table as a kable so we can round modularity to 4 digits
+kable(
+  summaryFrame,
+  digits = 4,
+  col.names = c("Algorithm", "Communities", "Modularity"),
+  caption = "Community Detection for U.S. Domestic Flight Network"
+)
+```
+Interpretation:
+Things to discuss
+  Overall layout of the communities
+  Number of communities between algorithms
+  Modularity of each of the algorithms
+
+

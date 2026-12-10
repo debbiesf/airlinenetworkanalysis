@@ -19,10 +19,10 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ## Narrative Summary
 
 ### Objectives
-The overall goal of our project was to analyze and identify patterns in the US domestic airline network. We wanted to see whether there are certain airport metropolitan areas that tend to receive more traffic, serve as brokers between other airports, and other such whole-network measures. We also wanted to perform more complex analysis locally. More specifically, we wanted to perform a SPOF analysis (Debbie) and a community detection analysis (Kenneth). In the SPOF analysis, we wanted to find out which key metropolitan areas or connections would fragment the network should they be removed or isolated. In the community detection analysis, we wanted to see if we could identify if any groups exist within the wider network and how they might be structured against each other or hierarchical. We wanted to see if these groups perhaps formed based on the the traits of the network, such as location, passenger count, or departure count. 
+The overall goal of our project was to analyze and identify patterns in the US domestic airline network. We wanted to see whether there are certain airport metropolitan areas that tend to receive more traffic, serve as brokers between other airport areas, and other such whole-network measures. We also wanted to perform more complex analysis locally. More specifically, we wanted to perform a SPOF analysis (Debbie) and a community detection analysis (Kenneth). In the SPOF analysis, we wanted to find out which key metropolitan areas or connections would fragment the network should they be removed or isolated. In the community detection analysis, we wanted to see if we could identify if any groups exist within the wider network and how they might be structured against each other or hierarchical. We wanted to see if these groups perhaps formed based on the the traits of the network, such as location, passenger count, or departure count. 
 
 ### Background
-Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
+Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports.This is reflected by airline metropolitan areas, which is what we will be working with in this dataset. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
 
 
 ## Setup code
@@ -42,26 +42,36 @@ library(knitr)
 
 ### Data Objects
 ```{r}
-# read in the dataset, pipe-deliminated 
-df <- read.delim("db28seg.dd.wac.202509.202608.asc", sep = "|")
 
-# select out relevant columns (year, month, origin airport market id, destination airport market id, departures, and passengers)
-df <- select(df, X2026, X08, X01A, X30056, X78, X336)
+df <- read.delim(("db28seg.dd.wac.202509.202608.asc"),
+  sep = "|",
+  header = FALSE,
+  stringsAsFactors = FALSE,
+  fill = TRUE
+)
 
-subset2026 <- df[df$X2026 == 2026, ]
+# Assign generic column names
+names(df) <- paste0("V", seq_len(ncol(df)))
 
-# replace the names of columns to plain language
-colnames(subset2026) <- c("Year", "Month", "Origin Airport ID", "Destination Airport ID", "Departures Performed", "Passengers Transported")
+# Select 2026 data and relevant columns
+# V3 = Origin airport code
+# V7 = Destination airport code
+# V22 = Departures Performed (previously X78)
+# V26 = Passengers Transported (previously X336)
 
-# Create network graph with passenger and departure attributes
-airlinenetwork <- graph_from_data_frame(
-  subset2026[, c(
-    "Origin Airport ID",
-    "Destination Airport ID",
-    "Passengers Transported",
-    "Departures Performed"
-  )],
-  directed = TRUE
+subset2026 <- df[
+  df$V1 == "2026",
+  c("V1", "V2", "V3", "V7", "V22", "V26")
+]
+
+# Rename columns
+names(subset2026) <- c(
+  "Year",
+  "Month",
+  "Origin Airport",
+  "Destination Airport",
+  "Departures Performed",
+  "Passengers Transported"
 )
 
 # Rename edge attributes for easier reference
@@ -81,7 +91,16 @@ airlinenetwork <- simplify(
   )
 )
 ```
+# TEST CODE
+```{r}
+bts_raw <- read.csv(
+  "C:/Users/debbi/Downloads/DB28SEG.DD.WAC.202509.202608.REL01.04NOV2026/db28seg.dd.wac.202509.202608.asc",
+  header = TRUE,
+  stringsAsFactors = FALSE,
+  check.names = FALSE
+)
 
+```
 
 # Graphing the Network
 
@@ -118,18 +137,19 @@ plot(
   vertex.size = subset2026$`Passengers Transported` / 90000,
   edge.arrow.size = 0.5,
   edge.width = 0.5,
-  main = "Domestic Airfare Connections Between U.S. Airports",
+  main = "Domestic Airfare Connections Between U.S. Airline Metropolitan Areas",
   sub = "Note: Data has been parsed to show data from 2026 domestic flights" )
 
 ```
 
-What is being visualized is the non-stop domestic airline flights occurring between airports in the united states. The nodes (2,363) represent various domestic metropolitan areas in the United States with the size of the nodes based on their passenger counts. Meanwhile the edges (24,745) represent the non-stop flights occurring between the airports, with the directed edges indicating which domestic flights are originating from which area and what destination area said flights are heading to. The created network shows multiple clusters, with edges connecting areas which are both inside the same cluster, and areas that are located in two different clusters. In addition, there are also a few areas that are completely isolated from any of the clusters. 
+What is being visualized is the non-stop domestic airline flights occurring between airport metropolitan areas in the United States. The nodes (2,363) represent various domestic metropolitan areas in the United States with the size of the nodes based on their passenger counts. Meanwhile the edges (24,745) represent the non-stop flights occurring between the areas, with the directed edges indicating which domestic flights are originating from which area and what destination area said flights are heading to. The created network shows multiple clusters, with edges connecting areas which are both inside the same cluster, and areas that are located in two different clusters. In addition, there are also a few areas that are completely isolated from any of the clusters. 
 
-This general network structure implies and seems to reflect that airline metropolitan areas in the United States operate in a hub-like structure with large, regional and local airports. The area connections between clusters possibly represent larger hub airports that have flights across the country, while the connections between areas within a cluster potentially represent regional airports that regularly have flights within certain areas of the US. The isolated areas probably represent local airportswhose regular flights only connect nearby communities.
+This general network structure implies and seems to reflect that airline metropolitan areas in the United States operate in a hub-like structure with large, regional and local airport areas. The area connections between clusters possibly represent larger hub airports that have flights across the country, while the connections between areas within a cluster potentially represent regional airports that regularly have flights within certain areas of the US. The isolated areas probably represent local airports whose regular flights only connect nearby communities.
 
-Since the whole network graph is so clustered and has so many nodes/edges, it is hard to parse information about this network from this graph alone. Therefore, we are going to take a look at a few more local graphs of this data.
+Since the whole network graph is so clustered and has so many nodes/edges, it is hard to parse information about this network from this graph alone. Therefore, we are going to take a look at a few more focused indicators of this data.
 
-### The busiest hubs
+# Analysis
+### The Most Connected Airports via Degree Centrality
 ```{r}
 # Calculate market connections
 outgoing <- degree(airlinenetwork, mode = "out")
@@ -160,10 +180,11 @@ barplot(
   cex.names = 0.8
 )
 ```
-From left to right, we have Augusta GA, Dallas/Fort Worth TX, Arlington VA, NYC, Denver CO, Chicago IL, LA, Miami FL, Atlanta GA, Denver CO again, Phoenix AZ, Nashville TN, Minneapolis MN, Anchorage AK, and Houston TX. You'll notice that Denver appears twice. That is because in this dataset, DEN and 30325 are separated metropolitan areas. It is hard to know exactly why these are differentiated by the DOT but it is likely that DEN is in reference to the Denver International Airport itself, and 30325 is all of the airports in that area. 
+From left to right, we have Augusta GA, Dallas/Fort Worth TX, Arlington VA, NYC, Denver CO, Chicago IL, LA, Miami FL, Atlanta GA, Denver CO again, Phoenix AZ, Nashville TN, Minneapolis MN, Anchorage AK, and Houston TX. You'll notice that Denver appears twice. That is because in this dataset, DEN and 30325 are separated metropolitan areas. It is hard to know exactly why these are differentiated by the DOT but it is likely that DEN is in reference to the Denver International Airport itself, and 30325 is all of the airports in that area. There are our areas with the highest degree centrality, or connections. 
 
 Now, we are going to look at the metropolitan areas with the highest passenger volume. 
 
+### The Most Passenger Traffic
 ```{r}
 
 market_passengers <- aggregate(
@@ -184,7 +205,51 @@ market_passengers <- market_passengers[
 head(market_passengers, 15)
 
 ```
-# Analysis
+
+### SPOF Analysis and Betweenness Centrality
+For a network, it can be very helpful to identify key nodes that act as bridgers or brokers between other nodes. Once we know which nodes they are, we can begin seeing if we can identify any component in our network that, when removed, could greatly increase fragmentation or even stop the whole network using a Single Point of Failure (SPOF) analysis. 
+
+First, let's identify our top 10 brokers using betweenness centrality and plot them in a barchart. 
+```{r}
+
+# calculate betweenness
+broker_scores <- betweenness(
+  airlinenetwork,
+  directed = TRUE,
+  weights = NA,
+  normalized = TRUE)
+
+#create a dataframe to store the betweenness values and their corresponding AMA  
+broker_table <- data.frame(
+  AMA = V(airlinenetwork)$name,
+  Betweenness = broker_scores
+)
+
+# order the dataframe from largest to smallest
+broker_table <- broker_table[
+  order(broker_table$Betweenness, decreasing = TRUE),
+]
+
+# see the top 10 values
+head(broker_table, 10)  
+  
+# plot these 10 brokers in a barchart
+
+top_brokers <- head(broker_table, 10)
+
+barplot(
+  rev(top_brokers$Betweenness),
+  names.arg = rev(top_brokers$Airport),
+  horiz = TRUE,
+  las = 1,
+  col = "steelblue",
+  main = "Top 10 Airline Network Brokers",
+  xlab = "Normalized Betweenness Centrality",
+  cex.names = 0.8
+)
+
+```
+
 ### Community Detection
 ```{r fig.width=30, fig.height=7.5}
 #converts airlinenetwork graph into undirected graph so that community detection algorithms will work

@@ -102,25 +102,24 @@ biggerLayout <- norm_coords(
   ymin = -2, ymax = 2,
   xmin = -2, xmax = 2
 )
-# 
-# # get rid of previously stored colors for nodes
-# V(airlinenetwork)$color <- "gray70"
-# 
-# # Original network visualization
-# plot(
-#   airlinenetwork,
-#   layout = biggerLayout,
-#   rescale = FALSE,
-#   xlim = c(-2, 2),
-#   ylim = c(-2, 2),
-#   vertex.frame.width = 0.2,
-#   vertex.label = NA,
-#   vertex.size = subset2026$`Passengers Transported` / 90000,
-#   edge.arrow.size = 0.5,
-#   edge.width = 0.5,
-#   main = "Domestic Airfare Connections Between U.S. Airports",
-#   sub = "Note: Data has been parsed to show data from 2026 domestic flights"
-# )
+
+# get rid of previously stored colors for nodes
+V(airlinenetwork)$color <- "gray70"
+
+# Original network visualization
+plot(
+  airlinenetwork,
+  layout = biggerLayout,
+  rescale = FALSE,
+  xlim = c(-2, 2),
+  ylim = c(-2, 2),
+  vertex.frame.width = 0.2,
+  vertex.label = NA,
+  vertex.size = subset2026$`Passengers Transported` / 90000,
+  edge.arrow.size = 0.5,
+  edge.width = 0.5,
+  main = "Domestic Airfare Connections Between U.S. Airports",
+  sub = "Note: Data has been parsed to show data from 2026 domestic flights" )
 
 ```
 

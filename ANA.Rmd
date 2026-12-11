@@ -403,24 +403,24 @@ fastGreedy <- cluster_fast_greedy(undirectedAirline)
 infoMap <- cluster_infomap(airlinenetwork)
 Louvain <- cluster_louvain(undirectedAirline)
 
+
 #Helper function to plot out each community detection algorithm network graph
-networkFunction <- function(x, y, z){
-  plot(
-    y,
-    layout = biggerLayout,
-    vertex.color = membership(x),
-    rescale = FALSE,
-    xlim = c(-2, 2),
-    ylim = c(-2, 2),
-    vertex.frame.width = 0.2,
-    vertex.label = NA,
-    vertex.size = 5,
-    edge.arrow.size = 0.5,
-    edge.width = 0.5,
-    main = z,
-    sub = "2026 U.S. Domestic Flight Network"
-  )
+networkFunction <- function(x,y,z){
+  plot(x,
+     y,
+     layout = biggerLayout,
+     rescale = FALSE,
+     xlim = c(-2, 2),
+     ylim = c(-2, 2),
+     vertex.frame.width = 0.2,
+     vertex.label = NA,
+     vertex.size = subset2026$'Passengers Transported'/90000, #scales vertex size by passengers on flight route
+     edge.arrow.size = .5,
+     edge.width = .5,
+     main = z,
+     sub = "Note: Data has been parsed to show data from 2026 domestic flights")
 }
+
 #Plot community detection graph in a 1 row and 3 side by side columns
 par(mfrow = c(1, 3))
 #Plots all community detection algorithm graphs
@@ -461,4 +461,4 @@ In terms of the numbers of communities each of the algorithms produced, Fast Gre
 This pattern somewhat persists in the modularity values, as Fast-freedy and Louvain have modularity values that are somewhat close to each other, with infomap having a less similar modularity value, as fast-greedy has a modularity of 0.3045, Louvain's a value of 0.3463 and Infomap's modularity being 0.2115. Overall despite the differences in exact values, the modularity values of the algorithms are generally on the lower end as modularity takes a value between −0.5 and +1. The implication of this is that since the modularity score of the two most similar algorithms were around 0.3, it means that the communities in the network have a tendency to be sparser within communities, but denser between separate communities. What this means for air travel in the United States is that airline connections tend to be denser between regions than airline connections within individual regions.
 
 # Conclusion
-OVerall, the US domestic airline network is very well-connected, robust network.It is not very dense but it is very compact, with minimal fragmentation centered around geographic factors and relatively high global efficiency. We found that the most "popular" airports in the network and the ones with the highest passenger traffic were Chicago O'Hare, Denver, and Dallas Fort Worth. Our most significant SPOF in our analysis was Fairbanks, which left seven airports completely isolated and two networks connected to each other but totally isolated from anyone else. 
+OVerall, the US domestic airline network is very well-connected, robust network. It is not very dense but it is very compact, with minimal fragmentation centered around geographic factors and relatively high global efficiency. We found that the most "popular" airports in the network and the ones with the highest passenger traffic were Chicago O'Hare, Denver, and Dallas Fort Worth. Our most significant SPOF in our analysis was Fairbanks, which left seven airports completely isolated and two networks connected to each other but totally isolated from anyone else. 

@@ -143,9 +143,75 @@ What is being visualized is the non-stop domestic airline flights in the United 
 
 This general network structure implies and seems to reflect that airports in the United States operate in a hub-like structure with large, regional and local airports. The area connections between clusters possibly represent larger hub airports that have flights across the country, while the connections between areas within a cluster potentially represent regional airports that regularly have flights within certain areas of the US. The isolated areas probably represent local airports whose regular flights only connect nearby communities.
 
-Since the whole network graph is so clustered and has so many nodes/edges, it is hard to parse information about this network from this graph alone. Therefore, we are going to take a look at a few more focused indicators of this data.
+Since the whole network graph is so clustered and has so many nodes/edges, it is hard to parse information about this network from this graph alone. Therefore, we are going to take a look at some of the network measures.
 
 # Analysis
+```{r} 
+
+# Convert network to undirected version for connectivity metrics
+undirectedAirline <- as_undirected(airlinenetwork, mode = "collapse")
+
+# Identify connected components
+network_components <- components(undirectedAirline)
+
+# Identify the largest connected component
+largest_component_id <- which.max(network_components$csize)
+
+largest_component <- induced_subgraph(
+  undirectedAirline,
+  V(undirectedAirline)[
+    network_components$membership == largest_component_id
+  ]
+)
+
+# Calculate diameter of the largest connected component
+network_diameter <- diameter(largest_component)
+
+# Calculate global efficiency (compactness)
+distance_matrix <- distances(undirectedAirline)
+
+efficiency_matrix <- 1 / distance_matrix
+efficiency_matrix[!is.finite(efficiency_matrix)] <- 0
+
+network_compactness <- sum(
+  efficiency_matrix[upper.tri(efficiency_matrix)]
+) / choose(vcount(undirectedAirline), 2)
+
+# Calculate network metrics
+network_metrics <- data.frame(
+  Metric = c(
+    "Connected Components",
+    "Diameter",
+    "Density",
+    "Compactness (Global Efficiency)",
+    "Reciprocity",
+    "Transitivity",
+    "Degree Centralization"
+  ),
+  Value = c(
+    network_components$no,
+    network_diameter,
+    edge_density(airlinenetwork),
+    network_compactness,
+    reciprocity(airlinenetwork),
+    transitivity(undirectedAirline, type = "global"),
+    centralization.degree(
+      airlinenetwork,
+      mode = "all",
+      normalized = TRUE
+    )$centralization
+  )
+)
+
+# Display table
+kable(
+  network_metrics,
+  digits = 4,
+  col.names = c("Network Metric", "Value"),
+  caption = "Structural Metrics of the 2026 U.S. Domestic Airline Network"
+)
+```
+We have three components, a diameter of 9, density of 0.01, compactness of 0.35, reciprocity of 0.71, transitivity of 0.39, and degree centralization of 0.19. This means that the network contains three separate groups of airports that do not connect to each other, the longest shortest path is 9, the network is not very dense (only 1% of possible ties present), relatively compact/globally efficient, highly reciprocal, very clustered, and a little concentration around prominent airports but no single airports dominating.There is some structural fragmentation as indicated by the amount of components as well. One of the more interesting outcomes of this table is that network has a low density but a high compactness score. It is not what we might normally expect from a general network, but it makes a lot of sense when we consider that this is an airline network. Airlines do not need direct connections to each other in order to be efficient. Geographic proximity, positioning of airports, and interconnected routes can all contribute to high efficiency without direct ties. 
 ### The Most Connected Airports via Degree Centrality
 ```{r}
 # Calculate airport connections

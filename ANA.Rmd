@@ -186,7 +186,7 @@ Now, we are going to look at the airports with the highest passenger volume.
 
 market_passengers <- aggregate(
   subset2026$`Passengers Transported`,
-  by = list(subset2026$`Origin Airport ID`),
+  by = list(subset2026$`Origin Airport`),
   FUN = sum
 )
 

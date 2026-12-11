@@ -102,7 +102,7 @@ airlinenetwork <- simplify(
 # Graphing the Network
 
 ### The Whole Network
-```{r}
+```{r fig.width = 12, fig.height = 12}
 # Set seed so created network has same layout every time
 set.seed(420)
 
@@ -120,7 +120,7 @@ biggerLayout <- norm_coords(
 )
 
 # get rid of previously stored colors for nodes
-V(airlinenetwork)$color <- "gray70"
+V(airlinenetwork)$color <- "yellow"
 
 # Original network visualization
 plot(
@@ -131,7 +131,7 @@ plot(
   ylim = c(-2, 2),
   vertex.frame.width = 0.2,
   vertex.label = NA,
-  vertex.size = subset2026$`Passengers Transported` / 90000,
+  vertex.size = subset2026$`Passengers Transported` / 1000,
   edge.arrow.size = 0.5,
   edge.width = 0.5,
   main = "Domestic Airfare Connections Between U.S. Airports",
@@ -323,7 +323,7 @@ Great! Here we see our components 1-9 and their sizes. For any component that is
 For our SPOF analysis, we can conclude that based on betweenness centrality and component count after removal, **Fairbanks International Airport is our most significant point of failure**. Its removal increases components from 3 to 9, completely isolates seven individual airports, and leaves two airports connected to each other but disconnected from the main network. 
 
 ### Community Detection
-```{r fig.width=30, fig.height=7.5}
+```{r fig.width=30, fig.height=12}
 #converts airlinenetwork graph into undirected graph so that community detection algorithms will work
 undirectedAirline <- as_undirected(airlinenetwork,mode = "collapse")
 
@@ -342,7 +342,7 @@ plot(x,
      ylim = c(-2, 2),
      vertex.frame.width = 0.2,
      vertex.label = NA,
-     vertex.size = subset2026$`Passengers Transported` /90000, #scales vertex size by passengers on flight route
+     vertex.size = subset2026$`Passengers Transported` /1000, #scales vertex size by passengers on flight route
      edge.arrow.size = .5,
      edge.width = .5,
      main = z,
@@ -384,5 +384,6 @@ Things to discuss
   Overall layout of the communities
   Number of communities between algorithms
   Modularity of each of the algorithms
+Apart from all algorithms having two isolated communities on the right side of the graph, the community detection algorithms resulted in communities that are different from each other in terms of layout with there being very few similarities between them. The Fast-Greedy algorithm has one large community that contains most of the airports in the network graph, and then there is another community that includes 
 
 

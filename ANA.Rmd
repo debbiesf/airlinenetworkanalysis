@@ -6,7 +6,7 @@ date: "`r format(Sys.Date(), '%B %d, %Y')`"
 output:
   html_document:
     toc: true
-    toc_depth: 2
+    toc_depth: 3
   word_document:
     toc: true
   pdf_document:
@@ -445,18 +445,11 @@ kable(
   caption = "Community Detection for U.S. Domestic Flight Network"
 )
 ```
-Interpretation:
-Things to discuss
-  Overall layout of the communities
-  Number of communities between algorithms
-  Modularity of each of the algorithms
-The community detection algorithms resulted in communities that are different from each other in terms of layout with there being very few similarities between them. The Fast-Greedy algorithm has one large community in orange that contains most of the airports in the network graph, and then there is another community that includes a group of airport nodes that were slightly farther away from the big orange community. For the Infomap algorithm the communities are laid out in a manner that follows the directed edges present in the network through multiple relatively small communities rather than a few large communities. Finally the Louvain algorithm is somewhat similar to the fast-greedy in that the communities are laid out as larger communities rather than multiple smaller ones. However the large orange community present in the fast-greedy is split into two communities, with one community including the airports in the bottom portion of the network, and the other community overlapping and including the airport nodes at the top of the network graph. 
+The community detection algorithms resulted in communities that were mostly different in terms of layout. The Fast-Greedy algorithm has one large community containing most of the airports in the network graph, and then there is a smaller community that includes airport nodes that were slightly farther away from the big community. For the Infomap algorithm the communities are laid out as relatively small communities rather larger ones like in the other algorithms, additionally they also tended to follow edges in the network. Finally the Louvain algorithm is somewhat similar to the fast-greedy in that the communities are laid out as larger communities rather than multiple smaller ones. However the large community present in the fast-greedy is split into two communities, with one community including the airports in the bottom portion of the network, and the other community overlapping the first and including the airport nodes at the top of the network graph. Despite their differences the algorithms do share two notable similarities in terms of layout, the first is that in all 3 algorithms there are two communities of nodes that are completely isolated and do not have any connection to the other communities. The other similarity is that in the relative middle right of the network there is a large mass of overlapping communities with closely clustered together airport nodes.
 
-Despite their differences the algorithms do share two notable similarities in terms of layout, the first is that in all 3 algorithms there are two communities of nodes that are completely isolated and do not have any connection to the other communities. The other similarity is that in the relative middle right of the network there is a large mass of overlapping communities with closely clustered together airport nodes.
+In terms of the numbers of communities each of the algorithms produced, Fast Greedy and Louvain produced similar numbers of communities, producing 19 and 16 communities respectively. Meanwhile the Infomap algorithm was different in that it produced 48 communities, almost double the amount of communities as the other algorithms. 
 
-In terms of the numbers of communities each of the algorithms produced, Fast Greedy and Louvain produced relatively similar number communties, producing 19 and 16 communities respectively. Meanwhile the Infomap algorithm was very different in that it produced 48 communities, which is almost double the amount of communities as the other algorithms. 
+This pattern somewhat persists in the modularity values, as Fast-freedy and Louvain have modularity values that are somewhat close to each other, with infomap having a less similar modularity value, as fast-greedy has a modularity of 0.3045, Louvain's a value of 0.3463 and Infomap's modularity being 0.2115. Overall despite the differences in exact values, the modularity values of the algoirthms are generally on the lower end as modularity takes a value between −0.5 and +1. The implication of this is that since the modularity score of the two most similar algorithms were around 0.3, it means that the communities in the network have a tedency to be sparser within communities, but denser between seperate communities. What this means for air travel in the United States is that airline connections tend to be denser between regions than airlince connections within individual regions.
 
-Despite not having 
-
-
+# Conclusion
 

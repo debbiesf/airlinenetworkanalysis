@@ -384,6 +384,13 @@ Things to discuss
   Overall layout of the communities
   Number of communities between algorithms
   Modularity of each of the algorithms
-Apart from all algorithms having two isolated communities on the right side of the graph, the community detection algorithms resulted in communities that are different from each other in terms of layout with there being very few similarities between them. The Fast-Greedy algorithm has one large community that contains most of the airports in the network graph, and then there is another community that includes 
+The community detection algorithms resulted in communities that are different from each other in terms of layout with there being very few similarities between them. The Fast-Greedy algorithm has one large community in orange that contains most of the airports in the network graph, and then there is another community that includes a group of airport nodes that were slightly farther away from the big orange community. For the Infomap algorithm the communities are laid out in a manner that follows the directed edges present in the network through multiple relatively small communities rather than a few large communities. Finally the Louvain algorithm is somewhat similar to the fast-greedy in that the communities are laid out as larger communities rather than multiple smaller ones. However the large orange community present in the fast-greedy is split into two communities, with one community including the airports in the bottom portion of the network, and the other community overlapping and including the airport nodes at the top of the network graph. 
+
+Despite their differences the algorithms do share two notable similarities in terms of layout, the first is that in all 3 algorithms there are two communities of nodes that are completely isolated and do not have any connection to the other communities. The other similarity is that in the relative middle right of the network there is a large mass of overlapping communities with closely clustered together airport nodes.
+
+In terms of the numbers of communities each of the algorithms produced, Fast Greedy and Louvain produced relatively similar number communties, producing 19 and 16 communities respectively. Meanwhile the Infomap algorithm was very different in that it produced 48 communities, which is almost double the amount of communities as the other algorithms. 
+
+Despite not having 
+
 
 

@@ -207,7 +207,7 @@ Here, we have Chicago O'Hare, Denver, Dallas Fort Worth, Hartsfield-Jackson Atla
 We can see with both measures above that our most connected airports are not necessarily our airports with the most traffic. Chicago, Denver, and DFW keep their places at the top, but from there it differs. We should keep our eye on these three airports as important actors for our next analysis. 
 
 ### SPOF Analysis and Betweenness Centrality
-For a network, it can be very helpful to identify key nodes that act as bridgers or brokers between other nodes. Once we know which nodes they are, we can begin seeing if we can identify any component in our network that, when removed, could greatly increase fragmentation or even stop the whole network using a Single Point of Failure (SPOF) analysis. 
+For a network, it can be very helpful to identify key nodes that act as bridgers or brokers between other nodes. Once we know which nodes they are, we can begin seeing if we can identify any component in our network that, when removed, could greatly increase fragmentation or even stop the whole network using a Single Point of Failure (SPOF) analysis. Our nodes above with the highest degree centrality could be potential candidates, but it would be better for us to calculate based on betweenness centrality.  
 
 First, let's identify our top 10 brokers using betweenness centrality and plot them in a barchart. 
 ```{r}
@@ -239,7 +239,7 @@ top_brokers <- head(broker_table, 10)
 
 barplot(
   rev(top_brokers$Betweenness),
-  names.arg = rev(top_brokers$Airport),
+  names.arg = rev(top_brokers$AMA),
   horiz = TRUE,
   las = 1,
   col = "steelblue",
@@ -249,6 +249,78 @@ barplot(
 )
 
 ```
+From the top down we have Ted Stevens Anchorage, Fairbanks (Alaska), Chicago O'Hare, Denver, Dulles, Kodiak Benny Benson State (Also Alaska), King County Boeing Field, Westchester County, Teterboro (NJ), and Minneapolis-Saint Paul. It is a good thing that we calculated this separately because these results greatly differ from our previous metrics. We have some much smaller airports in terms of passenger traffic and connections. Some that stand out are the King County Boeing Field, Teterboro, and Kodiak Benny Benson State. 
+
+Now, for the fun part. We are going to remove each broker airport individually and then measure the resulting network fragmentation for our SPOF analysis. Let's keep in mind that our network before removing any brokers has 3 components. 
+
+```{r SPOF analysis}
+ 
+spof_results <- data.frame(
+  Airport = top_brokers$AMA,
+  Components_After_Removal = NA,
+  Largest_Component = NA,
+  Airports_Isolated = NA
+)
+
+for (i in seq_len(nrow(spof_results))) {
+
+  test_network <- delete_vertices(
+    airlinenetwork,
+    spof_results$Airport[i]
+  )
+
+  test_components <- components(
+    as_undirected(test_network)
+  )
+
+  spof_results$Components_After_Removal[i] <-
+    test_components$no
+
+  spof_results$Largest_Component[i] <-
+    max(test_components$csize)
+
+  spof_results$Airports_Isolated[i] <-
+    vcount(test_network) - max(test_components$csize)
+}
+
+spof_results
+```
+Fairbanks produced the highest fragmentation after removal, bringing the total number of components from the original 3 to 7. Now, let's see what specific airports get isolated as a result of this fragmentation.
+
+```{r}
+
+# create a new network with FAI deleted
+network_without_FAI <- delete_vertices(
+  airlinenetwork,
+  "FAI"
+)
+
+# store components after FAI deleted in components_FAI
+components_FAI <- components(
+  as_undirected(network_without_FAI)
+)
+
+# sort from largest to smallest number of components after removal
+sort(components_FAI$csize, decreasing = TRUE)
+
+components_FAI$membership[
+  components_FAI$membership !=
+    which.max(components_FAI$csize)
+]
+
+```
+We have 05A, A01, A18, A27, FFO, HGZ, HIF, WSM, and PAM. Six of these airports are in Alaska, which makes total sense when we think about isolation geographically since Alaska is separated physically from the rest of the United States. Since we know we have 9 components, let's find out the size of our components and then see who specifically gets isolated.
+
+```{r}
+
+sort(components_FAI$csize, decreasing = TRUE)
+
+table(components_FAI$membership)
+
+```
+Great! Here we see our components 1-9 and their sizes. For any component that is 1, the airport is completely isolated after the removal of Fairbanks. So this would be 05A, A01, A18, A27, HGZ, HIF, and WSM. FFO and PAM are in component six and connected to each other, but still isolated from the majority of the network, which falls in component one. 
+
+For our SPOF analysis, we can conclude that based on betweenness centrality and component count after removal, **Fairbanks International Airport is our most significant point of failure**. Its removal increases components from 3 to 9, completely isolates seven individual airports, and leaves two airports connected to each other but disconnected from the main network. 
 
 ### Community Detection
 ```{r fig.width=30, fig.height=7.5}

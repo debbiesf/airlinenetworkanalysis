@@ -285,7 +285,7 @@ for (i in seq_len(nrow(spof_results))) {
 
 spof_results
 ```
-Fairbanks produced the highest fragmentation after removal, bringing the total number of components from the original 3 to 7. Now, let's see what specific airports get isolated as a result of this fragmentation.
+Fairbanks produced the highest fragmentation after removal, bringing the total number of components from the original 3 to 9. Now, let's see what specific airports get isolated as a result of this fragmentation.
 
 ```{r}
 

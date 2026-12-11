@@ -19,7 +19,7 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ## Narrative Summary
 
 ### Objectives
-The overall goal of our project was to analyze and identify patterns in the US domestic airline network. We wanted to see whether there are certain airports that tend to receive more traffic, serve as brokers between other airport areas, and other such whole-network measures. We also wanted to perform more complex analysis locally. More specifically, we wanted to perform a SPOF analysis (Debbie) and a community detection analysis (Kenneth). In the SPOF analysis, we wanted to find out which key airports or connections would fragment the network should they be removed or isolated. In the community detection analysis, we wanted to see if we could identify if any groups exist within the wider network and how they might be structured against each other or hierarchical. We wanted to see if these groups perhaps formed based on the the traits of the network, such as location, passenger count, or departure count. 
+The overall goal of our project was to analyze and identify patterns in the US domestic airline network. We wanted to see whether there are certain airports that tend to receive more traffic, serve as brokers between other airport areas, and other such whole-network measures. We also wanted to perform more complex analysis locally. More specifically, we wanted to perform a SPOF analysis (Debbie) and a community detection analysis (Kenneth). In the SPOF analysis, we wanted to find out which key airports or connections would fragment the network should they be removed or isolated. In the community detection analysis, we wanted to see if we could identify if any groups exist within the wider network and how they might be structured against each other or hierarchical. We wanted to see if these groups perhaps formed based on the the traits of the network, such as location, passenger count, or departure count.
 
 ### Background
 Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
@@ -148,13 +148,13 @@ Since the whole network graph is so clustered and has so many nodes/edges, it is
 # Analysis
 ```{r} 
 
-# Convert network to undirected version for connectivity metrics
+# convert network to undirected version for connectivity metrics
 undirectedAirline <- as_undirected(airlinenetwork, mode = "collapse")
 
-# Identify connected components
+# identify connected components
 network_components <- components(undirectedAirline)
 
-# Identify the largest connected component
+# identify the largest connected component
 largest_component_id <- which.max(network_components$csize)
 
 largest_component <- induced_subgraph(
@@ -164,10 +164,10 @@ largest_component <- induced_subgraph(
   ]
 )
 
-# Calculate diameter of the largest connected component
+# calculate diameter of the largest connected component
 network_diameter <- diameter(largest_component)
 
-# Calculate global efficiency (compactness)
+# calculate global efficiency (compactness)
 distance_matrix <- distances(undirectedAirline)
 
 efficiency_matrix <- 1 / distance_matrix
@@ -177,7 +177,7 @@ network_compactness <- sum(
   efficiency_matrix[upper.tri(efficiency_matrix)]
 ) / choose(vcount(undirectedAirline), 2)
 
-# Calculate network metrics
+# calculate network metrics
 network_metrics <- data.frame(
   Metric = c(
     "Connected Components",
@@ -203,7 +203,7 @@ network_metrics <- data.frame(
   )
 )
 
-# Display table
+# display table using kable 
 kable(
   network_metrics,
   digits = 4,
@@ -214,12 +214,12 @@ kable(
 We have three components, a diameter of 9, density of 0.01, compactness of 0.35, reciprocity of 0.71, transitivity of 0.39, and degree centralization of 0.19. This means that the network contains three separate groups of airports that do not connect to each other, the longest shortest path is 9, the network is not very dense (only 1% of possible ties present), relatively compact/globally efficient, highly reciprocal, very clustered, and a little concentration around prominent airports but no single airports dominating.There is some structural fragmentation as indicated by the amount of components as well. One of the more interesting outcomes of this table is that network has a low density but a high compactness score. It is not what we might normally expect from a general network, but it makes a lot of sense when we consider that this is an airline network. Airlines do not need direct connections to each other in order to be efficient. Geographic proximity, positioning of airports, and interconnected routes can all contribute to high efficiency without direct ties. 
 ### The Most Connected Airports via Degree Centrality
 ```{r}
-# Calculate airport connections
+# calculate airport connections (in, out, and total)
 outgoing <- degree(airlinenetwork, mode = "out")
 incoming <- degree(airlinenetwork, mode = "in")
 total <- degree(airlinenetwork, mode = "all")
 
-# Combine results into a data frame
+# combine results into a data frame
 airport_connections <- data.frame(
   Airport = names(total),
   Outgoing = outgoing,
@@ -227,12 +227,12 @@ airport_connections <- data.frame(
   Total = total
 )
 
-# Identify the 15 markets with the most connections
+# identify the 15 markets with the most connections and order from highest to lowest
 top_airports <- airport_connections[
   order(-airport_connections$Total),
 ][1:15, ]
 
-# Plot the results
+# plot the results
 barplot(
   top_airports$Total,
   names.arg = top_airports$Airport,
@@ -250,21 +250,22 @@ Now, we are going to look at the airports with the highest passenger volume.
 ### The Most Passenger Traffic
 ```{r}
 
+# aggregate passengers transported by origin airport and store in market_passengers
 market_passengers <- aggregate(
   subset2026$`Passengers Transported`,
   by = list(subset2026$`Origin Airport`),
   FUN = sum
 )
 
-# Rename columns for easier reference
+# rename columns
 colnames(market_passengers) <- c("Origin Airport ID", "Passengers")
 
-# Sort highest to lowest
+# sort highest to lowest
 market_passengers <- market_passengers[
   order(-market_passengers$Passengers),
 ]
 
-# View top 15
+# view top 15
 head(market_passengers, 15)
 
 ```
@@ -300,7 +301,6 @@ broker_table <- broker_table[
 head(broker_table, 10)  
   
 # plot these 10 brokers in a barchart
-
 top_brokers <- head(broker_table, 10)
 
 barplot(
@@ -320,7 +320,8 @@ From the top down we have Ted Stevens Anchorage, Fairbanks (Alaska), Chicago O'H
 Now, for the fun part. We are going to remove each broker airport individually and then measure the resulting network fragmentation for our SPOF analysis. Let's keep in mind that our network before removing any brokers has 3 components. 
 
 ```{r SPOF analysis}
- 
+
+# create a dataframe for our spof results that has the columns Airport (from our top_brokers df), Components_After_Removal, Largest_Component, and Airports_Isolated 
 spof_results <- data.frame(
   Airport = top_brokers$AMA,
   Components_After_Removal = NA,
@@ -328,6 +329,7 @@ spof_results <- data.frame(
   Airports_Isolated = NA
 )
 
+# iterate our spof analysis by simulating the removal of one broker at a time and provide the resulting components after removal, largest component, and airports isolated 
 for (i in seq_len(nrow(spof_results))) {
 
   test_network <- delete_vertices(
@@ -379,17 +381,20 @@ We have 05A, A01, A18, A27, FFO, HGZ, HIF, WSM, and PAM. Six of these airports a
 
 ```{r}
 
+# sort components in fairbanks simulation by size
 sort(components_FAI$csize, decreasing = TRUE)
 
+# show how many airports are in each component
 table(components_FAI$membership)
 
 ```
-Great! Here we see our components 1-9 and their sizes. For any component that is 1, the airport is completely isolated after the removal of Fairbanks. So this would be 05A, A01, A18, A27, HGZ, HIF, and WSM. FFO and PAM are in component six and connected to each other, but still isolated from the majority of the network, which falls in component one. 
+Great! Here we see our components 1-9 and their sizes. For any component that has a value of 1, the airport is completely isolated after the removal of Fairbanks. So this would be 05A, A01, A18, A27, HGZ, HIF, and WSM. FFO and PAM are in component six and connected to each other, but still isolated from the majority of the network, which falls in component one. 
 
 For our SPOF analysis, we can conclude that based on betweenness centrality and component count after removal, **Fairbanks International Airport is our most significant point of failure**. Its removal increases components from 3 to 9, completely isolates seven individual airports, and leaves two airports connected to each other but disconnected from the main network. 
 
 ### Community Detection
 ```{r fig.width=30, fig.height=12}
+
 #converts airlinenetwork graph into undirected graph so that community detection algorithms will work
 undirectedAirline <- as_undirected(airlinenetwork,mode = "collapse")
 
@@ -399,27 +404,31 @@ infoMap <- cluster_infomap(airlinenetwork)
 Louvain <- cluster_louvain(undirectedAirline)
 
 #Helper function to plot out each community detection algorithm network graph
-networkFunction <- function(x,y,z){
-plot(x,
-     y,
-     layout = biggerLayout,
-     rescale = FALSE,
-     xlim = c(-2, 2),
-     ylim = c(-2, 2),
-     vertex.frame.width = 0.2,
-     vertex.label = NA,
-     vertex.size = subset2026$`Passengers Transported` /1000, #scales vertex size by passengers on flight route
-     edge.arrow.size = .5,
-     edge.width = .5,
-     main = z,
-     sub = "Note: Data has been parsed to show data from 2026 domestic flights")
+networkFunction <- function(x, y, z){
+  plot(
+    y,
+    layout = biggerLayout,
+    vertex.color = membership(x),
+    rescale = FALSE,
+    xlim = c(-2, 2),
+    ylim = c(-2, 2),
+    vertex.frame.width = 0.2,
+    vertex.label = NA,
+    vertex.size = 5,
+    edge.arrow.size = 0.5,
+    edge.width = 0.5,
+    main = z,
+    sub = "2026 U.S. Domestic Flight Network"
+  )
 }
 #Plot community detection graph in a 1 row and 3 side by side columns
 par(mfrow = c(1, 3))
 #Plots all community detection algorithm graphs
-networkFunction(fastGreedy,undirectedAirline, "Fast Greedy Communities")
-networkFunction(infoMap,airlinenetwork, "Infomap Communities")
-networkFunction(Louvain,undirectedAirline, "Louvain Communities")
+networkFunction(fastGreedy, undirectedAirline, "Fast Greedy Communities")
+networkFunction(infoMap, airlinenetwork, "Infomap Communities")
+networkFunction(Louvain, undirectedAirline, "Louvain Communities")
+
+
 #reset row/column presentation
 par(mfrow = c(1, 1))
 
@@ -449,7 +458,7 @@ The community detection algorithms resulted in communities that were mostly diff
 
 In terms of the numbers of communities each of the algorithms produced, Fast Greedy and Louvain produced similar numbers of communities, producing 19 and 16 communities respectively. Meanwhile the Infomap algorithm was different in that it produced 48 communities, almost double the amount of communities as the other algorithms. 
 
-This pattern somewhat persists in the modularity values, as Fast-freedy and Louvain have modularity values that are somewhat close to each other, with infomap having a less similar modularity value, as fast-greedy has a modularity of 0.3045, Louvain's a value of 0.3463 and Infomap's modularity being 0.2115. Overall despite the differences in exact values, the modularity values of the algoirthms are generally on the lower end as modularity takes a value between −0.5 and +1. The implication of this is that since the modularity score of the two most similar algorithms were around 0.3, it means that the communities in the network have a tedency to be sparser within communities, but denser between seperate communities. What this means for air travel in the United States is that airline connections tend to be denser between regions than airlince connections within individual regions.
+This pattern somewhat persists in the modularity values, as Fast-freedy and Louvain have modularity values that are somewhat close to each other, with infomap having a less similar modularity value, as fast-greedy has a modularity of 0.3045, Louvain's a value of 0.3463 and Infomap's modularity being 0.2115. Overall despite the differences in exact values, the modularity values of the algorithms are generally on the lower end as modularity takes a value between −0.5 and +1. The implication of this is that since the modularity score of the two most similar algorithms were around 0.3, it means that the communities in the network have a tendency to be sparser within communities, but denser between separate communities. What this means for air travel in the United States is that airline connections tend to be denser between regions than airline connections within individual regions.
 
 # Conclusion
-
+OVerall, the US domestic airline network is very well-connected, robust network.It is not very dense but it is very compact, with minimal fragmentation centered around geographic factors and relatively high global efficiency. We found that the most "popular" airports in the network and the ones with the highest passenger traffic were Chicago O'Hare, Denver, and Dallas Fort Worth. Our most significant SPOF in our analysis was Fairbanks, which left seven airports completely isolated and two networks connected to each other but totally isolated from anyone else. 

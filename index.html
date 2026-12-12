@@ -1983,7 +1983,7 @@ connections to each other in order to be efficient. Geographic
 proximity, positioning of airports, and interconnected routes can all
 contribute to high efficiency without direct ties.</p> 
 <div id="degree-centrality" class="section level3">
-<h3>The Most Passenger Traffic</h3>
+<h3>Most Connected Airports via Degree Centrality</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># calculate airport connections (in, out, and total)</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>outgoing <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;out&quot;</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>incoming <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;in&quot;</span>)</span>

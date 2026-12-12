@@ -11,21 +11,23 @@ output:
     theme: cosmo
     highlight: tango
     code_folding: show
-  
 ---
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
-## Narrative Summary
+
+# Narrative Summary
 
 ### Objectives
+
 The overall goal of our project was to analyze and identify patterns in the US domestic airline network. We wanted to see whether there are certain airports that tend to receive more traffic, serve as brokers between other airport areas, and other such whole-network measures. We also wanted to perform more complex analysis locally. More specifically, we wanted to perform a SPOF analysis (Debbie) and a community detection analysis (Kenneth). In the SPOF analysis, we wanted to find out which key airports or connections would fragment the network should they be removed or isolated. In the community detection analysis, we wanted to see if we could identify if any groups exist within the wider network and how they might be structured against each other or hierarchical. We wanted to see if these groups perhaps formed based on the the traits of the network, such as location, passenger count, or departure count.
 
 ### Background
+
 Air travel is a very prevalent means of transport in our world for both people and goods. Unlike other means of transportation such as cars, trains and boats which require access to infrastructure such as roads, train tracks or water. For the most part, airplanes and thus air travel does not require actual path network infrastructure to be constructed for them. As such airplanes can carry goods and people to almost any place in the world often in less time than a boat, car or train, and can cross oceans and continents to do so. However, despite the freedom from needing dedicated pathways to be built for them, planes still tend to fly along certain pathways in order to get to their destinations, which is usually done for a variety of reasons such as increasing safety and efficiency in terms of fuel consumption and getting to their destination in a timely manner. Also, even though planes can technically fly anywhere, they cannot land anywhere they want, because of this they still need nodal infrastructure in the form of airports so that they can land in order to pick up and offload cargo and people. But the presence of airports does vary between different areas, some places have no airports at all, some only have one airport, some may even have multiple airports. Overall, it would be interesting to see how airplane travel could be mapped out and represented as a network. We will be focusing on a domestic, US airline network as it will be more manageable and will allow us to make more specific observations about our data. 
 
+# Setup code
 
-## Setup code
 The dataset can be found here: https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data
 
 This particular dataset contains labeled nodes and directed ties regarding airfare within the United States. The nodes are airports and the directed edges are non-stop flight segments. The data spans 1990 to 2026 and is regularly updated. It is collected by the Department of Transportation Statistics, which is an authoritative source.
@@ -33,6 +35,7 @@ This particular dataset contains labeled nodes and directed ties regarding airfa
 Due to the extreme size of this dataset, we had to greatly narrow our scope in order to be able to work with this data in the timeframe we were given. As such, we only focused on entries from this year, 2026. We also narrowed down the fields based on what information we needed for the analysis and what was not relevant to our work, as detailed in the code below. 
 
 ### Libraries 
+
 ```{r, }
 library(igraph)
 library(readr)
@@ -41,6 +44,7 @@ library(knitr)
 ```
 
 ### Data Objects
+
 ```{r}
 
 df <- read.delim(("db28seg.dd.wac.202509.202608.asc"),
@@ -102,6 +106,7 @@ airlinenetwork <- simplify(
 # Graphing the Network
 
 ### The Whole Network
+
 ```{r fig.width = 12, fig.height = 12}
 # Set seed so created network has same layout every time
 set.seed(420)
@@ -146,6 +151,7 @@ This general network structure implies and seems to reflect that airports in the
 Since the whole network graph is so clustered and has so many nodes/edges, it is hard to parse information about this network from this graph alone. Therefore, we are going to take a look at some of the network measures.
 
 # Analysis
+
 ```{r} 
 
 # convert network to undirected version for connectivity metrics
@@ -212,7 +218,9 @@ kable(
 )
 ```
 We have three components, a diameter of 9, density of 0.01, compactness of 0.35, reciprocity of 0.71, transitivity of 0.39, and degree centralization of 0.19. This means that the network contains three separate groups of airports that do not connect to each other, the longest shortest path is 9, the network is not very dense (only 1% of possible ties present), relatively compact/globally efficient, highly reciprocal, very clustered, and a little concentration around prominent airports but no single airports dominating.There is some structural fragmentation as indicated by the amount of components as well. One of the more interesting outcomes of this table is that network has a low density but a high compactness score. It is not what we might normally expect from a general network, but it makes a lot of sense when we consider that this is an airline network. Airlines do not need direct connections to each other in order to be efficient. Geographic proximity, positioning of airports, and interconnected routes can all contribute to high efficiency without direct ties. 
+
 ### The Most Connected Airports via Degree Centrality
+
 ```{r}
 # calculate airport connections (in, out, and total)
 outgoing <- degree(airlinenetwork, mode = "out")
@@ -248,6 +256,7 @@ From left to right, we have Chicago O'Hare, Denver, Dallas Fort Worth, Dulles, M
 Now, we are going to look at the airports with the highest passenger volume. 
 
 ### The Most Passenger Traffic
+
 ```{r}
 
 # aggregate passengers transported by origin airport and store in market_passengers
@@ -274,6 +283,7 @@ Here, we have Chicago O'Hare, Denver, Dallas Fort Worth, Hartsfield-Jackson Atla
 We can see with both measures above that our most connected airports are not necessarily our airports with the most traffic. Chicago, Denver, and DFW keep their places at the top, but from there it differs. We should keep our eye on these three airports as important actors for our next analysis. 
 
 ### SPOF Analysis and Betweenness Centrality
+
 For a network, it can be very helpful to identify key nodes that act as bridgers or brokers between other nodes. Once we know which nodes they are, we can begin seeing if we can identify any component in our network that, when removed, could greatly increase fragmentation or even stop the whole network using a Single Point of Failure (SPOF) analysis. Our nodes above with the highest degree centrality could be potential candidates, but it would be better for us to calculate based on betweenness centrality.  
 
 First, let's identify our top 10 brokers using betweenness centrality and plot them in a barchart. 
@@ -393,6 +403,7 @@ Great! Here we see our components 1-9 and their sizes. For any component that ha
 For our SPOF analysis, we can conclude that based on betweenness centrality and component count after removal, **Fairbanks International Airport is our most significant point of failure**. Its removal increases components from 3 to 9, completely isolates seven individual airports, and leaves two airports connected to each other but disconnected from the main network. 
 
 ### Community Detection
+
 ```{r fig.width=30, fig.height=12, warning = FALSE}
 
 #converts airlinenetwork graph into undirected graph so that community detection algorithms will work
@@ -467,6 +478,7 @@ In terms of the numbers of communities the algorithms produced, Fast Greedy and 
 This pattern of Louvain and fastGreedy being somewhat similar persists in the modularity values, as Fast-Greedy and Louvain have modularity values that are somewhat close to each other, with infomap having a less similar modularity value, as fast-greedy has a modularity of `r modularity(fastGreedy)`, Louvain's a value of `r modularity(Louvain)` and Infomap's modularity being `r modularity(infoMap)`. Overall despite the differences in exact values, the modularity values of the algorithms are generally on the lower end as modularity takes a value between −0.5 and +1. The implication of this is that since the modularity score of the two most similar algorithms were around 0.3, it means that the connections in the network have a tendency to be sparser within communities, but denser between separate communities. What this means for air travel in the United States is that airline connections tend to be denser between regions than airline connections within individual regions.
 
 # Conclusion
+
 Overall, the US domestic airline network is very well-connected, robust network. It is not very dense but it is very compact, with minimal fragmentation centered around geographic factors and relatively high global efficiency. We found that the most "popular" airports in the network and the ones with the highest passenger traffic were Chicago O'Hare, Denver, and Dallas Fort Worth. Our most significant SPOF in our analysis was Fairbanks, which left seven airports completely isolated and two networks connected to each other but totally isolated from anyone else. Even so, the network displays relatively strong resiliency even in the instance of this failure. It is likely it would take significantly more brokers being removed for a significant change to occur. 
 
 In terms of communities the US domestic airline network mostly different in terms of general layout, but did share some small similarities such as having two isolated communities containing small military airbases or regional airports for private jets. In terms of the number of communities, the domestic airline network has a large range depending on the exact algorithm used, but we found that the number of communities tended to be around `r length(fastGreedy)` and `r length(Louvain)` based on the two algorithms that were closet. Louvain and fastGreedy were also similar in that they had multiple communities containing hundreds of nodes within them, while the Infomap algorithm mainly had a smaller numbers of nodes per community with one exception. Finally in terms of modularity the two most similar algorithms had a modularity value around 0.3 indicating that while the overall network is well connected and robust its community structure was relatively weak, as this modularity value indicates that the airline connections tended to be denser between communities than the airline connections within communities. Overall, throughout many metrics the Louvain and Fastgreedy algorithms had a tendency to have calculations that were somewhat similar or close to each other while doing community detection on this network, while the Info map consistently calculated values that were less similar. 

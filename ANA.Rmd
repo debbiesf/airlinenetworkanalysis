@@ -7,11 +7,11 @@ output:
   html_document:
     toc: true
     toc_depth: 3
-  word_document:
-    toc: true
-  pdf_document:
-    toc: true
-    toc_depth: '2'
+    toc_float: true
+    theme: cosmo
+    highlight: tango
+    code_folding: show
+  
 ---
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)

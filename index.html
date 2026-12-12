@@ -1670,13 +1670,14 @@ border-radius: 0px;
 Detection and Point of Failure (POF) Analysis</h1>
 <h4 class="author">Kenneth Ngo, Debbie Frisibie</h4>
 <h4 class="date">December 11, 2026</h4>
+
 </div>
-</div>
+
+
 <div id="narrative-summary" class="section level2">
 <h2>Narrative Summary</h2>
 <div id="objectives" class="section level3">
 <h3>Objectives</h3>
-</div>
 <p>The overall goal of our project was to analyze and identify patterns
 in the US domestic airline network. We wanted to see whether there are
 certain airports that tend to receive more traffic, serve as brokers
@@ -1980,9 +1981,8 @@ expect from a general network, but it makes a lot of sense when we
 consider that this is an airline network. Airlines do not need direct
 connections to each other in order to be efficient. Geographic
 proximity, positioning of airports, and interconnected routes can all
-contribute to high efficiency without direct ties.</p> 
-<div id="degree-centrality" class="section level3">
-<h3>Most Connected Airports via Degree Centrality</h3>
+contribute to high efficiency without direct ties. ### The Most
+Connected Airports via Degree Centrality</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># calculate airport connections (in, out, and total)</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>outgoing <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;out&quot;</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>incoming <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;in&quot;</span>)</span>

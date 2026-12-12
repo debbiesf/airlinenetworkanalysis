@@ -1674,8 +1674,8 @@ Detection and Point of Failure (POF) Analysis</h1>
 </div>
 
 
-<div id="narrative-summary" class="section level2">
-<h2>Narrative Summary</h2>
+<div id="narrative-summary" class="section level1">
+<h1>Narrative Summary</h1>
 <div id="objectives" class="section level3">
 <h3>Objectives</h3>
 <p>The overall goal of our project was to analyze and identify patterns
@@ -1719,8 +1719,8 @@ will be more manageable and will allow us to make more specific
 observations about our data.</p>
 </div>
 </div>
-<div id="setup-code" class="section level2">
-<h2>Setup code</h2>
+<div id="setup-code" class="section level1">
+<h1>Setup code</h1>
 <p>The dataset can be found here: <a href="https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data" class="uri">https://www.bts.gov/browse-statistical-products-and-data/bts-publications/data-bank-28ds-t-100-domestic-segment-data</a></p>
 <p>This particular dataset contains labeled nodes and directed ties
 regarding airfare within the United States. The nodes are airports and
@@ -1981,8 +1981,9 @@ expect from a general network, but it makes a lot of sense when we
 consider that this is an airline network. Airlines do not need direct
 connections to each other in order to be efficient. Geographic
 proximity, positioning of airports, and interconnected routes can all
-contribute to high efficiency without direct ties. ### The Most
-Connected Airports via Degree Centrality</p>
+contribute to high efficiency without direct ties.</p>
+<div id="the-most-connected-airports-via-degree-centrality" class="section level3">
+<h3>The Most Connected Airports via Degree Centrality</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># calculate airport connections (in, out, and total)</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>outgoing <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;out&quot;</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>incoming <span class="ot">&lt;-</span> <span class="fu">degree</span>(airlinenetwork, <span class="at">mode =</span> <span class="st">&quot;in&quot;</span>)</span>
@@ -2018,6 +2019,7 @@ Charlotte Douglas, Phoenix Sky Harbor, Harry Reid, Ted Stevens
 Anchorage, Los Angeles, Westchester County, Philadelphia, and Miami.</p>
 <p>Now, we are going to look at the airports with the highest passenger
 volume.</p>
+</div>
 <div id="the-most-passenger-traffic" class="section level3">
 <h3>The Most Passenger Traffic</h3>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># aggregate passengers transported by origin airport and store in market_passengers</span></span>
